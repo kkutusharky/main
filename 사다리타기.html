@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>사다리타기</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f4f4f4;
+        }
+
+        .ladder-container {
+            text-align: center;
+        }
+
+        .ladder {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .circle {
+            width: 50px;
+            height: 50px;
+            background-color: #4CAF50;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .circle:hover {
+            transform: scale(1.1);
+        }
+
+        .lines {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .line {
+            width: 4px;
+            height: 200px;
+            background-color: #333;
+            margin: 0 10px;
+            position: relative;
+        }
+
+        .results {
+            margin-top: 20px;
+            font-size: 1.2em;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="ladder-container">
+        <div class="ladder">
+            <div class="circle" id="circle1"></div>
+            <div class="circle" id="circle2"></div>
+            <div class="circle" id="circle3"></div>
+            <div class="circle" id="circle4"></div>
+            <div class="circle" id="circle5"></div>
+        </div>
+        <div class="lines">
+            <div class="line"></div>
+            <div class="line"></div>
+            <div class="line"></div>
+            <div class="line"></div>
+            <div class="line"></div>
+        </div>
+        <div class="results">
+            <p>결과: <span id="result"></span></p>
+        </div>
+    </div>
+
+    <script>
+        document.querySelectorAll('.circle').forEach((circle, index) => {
+            circle.addEventListener('click', () => {
+                // 결과 초기화
+                document.getElementById('result').innerText = '';
+
+                // 사다리의 각 선을 준비하고, 클릭된 원형부터 타기 시작함
+                let currentPosition = index;
+                const lines = document.querySelectorAll('.line');
+                const delay = 1000; // 사다리가 내려가는 속도 (ms)
+
+                // 원형 버튼 클릭 시 애니메이션 시작
+                circle.style.transform = 'scale(0.8)'; // 클릭된 원형을 살짝 줄여서 애니메이션 효과 부여
+
+                // 사다리 타기 애니메이션
+                const interval = setInterval(() => {
+                    if (currentPosition < lines.length - 1 && Math.random() > 0.5) {
+                        currentPosition++; // 오른쪽으로 이동
+                    } else if (currentPosition > 0 && Math.random() > 0.5) {
+                        currentPosition--; // 왼쪽으로 이동
+                    }
+
+                    // 애니메이션을 위한 움직임을 추가
+                    document.querySelectorAll('.line')[currentPosition].style.backgroundColor = '#f44336';
+
+                    // 사다리 끝에 도달하면 결과 표시
+                    if (currentPosition === lines.length - 1) {
+                        clearInterval(interval);
+                        setTimeout(() => {
+                            document.getElementById('result').innerText = `당첨: 원형 ${index + 1}`;
+                            circle.style.transform = 'scale(1)';
+                        }, delay);
+                    }
+                }, delay);
+            });
+        });
+    </script>
+</body>
+</html>
