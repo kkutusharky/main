@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>사다리타기</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f4f4f4;
+        }
+
+        .container {
+            text-align: center;
+            max-width: 600px;
+        }
+
+        .scroll-container {
+            margin-bottom: 20px;
+        }
+
+        .scroll-container input {
+            width: 100%;
+            max-width: 200px;
+            margin: 0 auto;
+        }
+
+        .names-inputs {
+            margin-bottom: 20px;
+        }
+
+        .names-inputs input {
+            margin: 5px;
+            padding: 5px;
+            width: 80px;
+        }
+
+        .ladder-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .circle {
+            width: 30px;
+            height: 30px;
+            background-color: #4CAF50;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .ladder-lines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .line {
+            position: absolute;
+            width: 4px;
+            background-color: #333;
+            top: 0;
+            bottom: 0;
+        }
+
+        .red-line {
+            position: absolute;
+            width: 4px;
+            background-color: red;
+            top: 0;
+            bottom: 0;
+            transition: all 2s;
+        }
+
+        .results {
+            margin-top: 20px;
+            font-size: 1.2em;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="scroll-container">
+            <label for="itemCount">항목 개수 (2-8): </label>
+            <input type="range" id="itemCount" min="2" max="8" value="5">
+            <span id="itemCountLabel">5</span>
+        </div>
+
+        <div class="names-inputs" id="namesInputs"></div>
+
+        <div class="ladder-container" id="ladderContainer"></div>
+
+        <div class="results">
+            <p>결과: <span id="result"></span></p>
+        </div>
+
+        <button id="startButton">추첨 시작</button>
+    </div>
+
+    <script>
+        const itemCountInput = document.getElementById('itemCount');
+        const itemCountLabel = document.getElementById('itemCountLabel');
+        const namesInputs = document.getElementById('namesInputs');
+        const ladderContainer = document.getElementById('ladderContainer');
+        const startButton = document.getElementById('startButton');
+        const resultLabel = document.getElementById('result');
+        
+        let itemCount = 5;
+
+        // 항목 개수 변경시
+        itemCountInput.addEventListener('input', () => {
+            itemCount = itemCountInput.value;
+            itemCountLabel.textContent = itemCount;
+            updateInputs();
+            createLadder();
+        });
+
+        // 항목 이름 입력창 업데이트
+        function updateInputs() {
+            namesInputs.innerHTML = '';
+            for (let i = 0; i < itemCount; i++) {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.placeholder = `항목 ${i + 1}`;
+                input.id = `item${i + 1}`;
+                namesInputs.appendChild(input);
+            }
+        }
+
+        // 사다리선 랜덤 생성
+        function createLadder() {
+            ladderContainer.innerHTML = '';
+            const circles = [];
+            const lines = [];
+            for (let i = 0; i < itemCount; i++) {
+                const circle = document.createElement('div');
+                circle.classList.add('circle');
+                circle.style.left = `${(100 / itemCount) * i}%`;
+                circles.push(circle);
+                ladderContainer.appendChild(circle);
+            }
+
+            // 가로선 추가
+            const ladderLines = document.createElement('div');
+            ladderLines.classList.add('ladder-lines');
+            ladderContainer.appendChild(ladderLines);
+
+            for (let i = 0; i < itemCount * 4; i++) {
+                const line = document.createElement('div');
+                line.classList.add('line');
+                const randomX = Math.floor(Math.random() * itemCount);
+                const randomHeight = Math.floor(Math.random() * (itemCount * 4));
+                line.style.left = `${(100 / itemCount) * randomX}%`;
+                line.style.height = `${randomHeight}px`;
+                ladderLines.appendChild(line);
+                lines.push(line);
+            }
+        }
+
+        // 추첨 시작 버튼 클릭 시
+        startButton.addEventListener('click', () => {
+            resultLabel.textContent = '';
+            const randomCircleIndex = Math.floor(Math.random() * itemCount);
+            const circles = document.querySelectorAll('.circle');
+            const selectedCircle = circles[randomCircleIndex];
+
+            let position = randomCircleIndex;
+            const redLine = document.createElement('div');
+            redLine.classList.add('red-line');
+            redLine.style.left = `${(100 / itemCount) * position}%`;
+            ladderContainer.appendChild(redLine);
+
+            const interval = setInterval(() => {
+                // 빨간 선이 사다리 따라 이동
+                const lines = document.querySelectorAll('.line');
+                if (position < lines.length - 1 && Math.random() > 0.5) {
+                    position++; // 오른쪽으로 이동
+                } else if (position > 0 && Math.random() > 0.5) {
+                    position--; // 왼쪽으로 이동
+                }
+                redLine.style.left = `${(100 / itemCount) * position}%`;
+
+                // 사다리 끝에 도달했을 때
+                if (position === lines.length - 1) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        const itemName = document.getElementById(`item${randomCircleIndex + 1}`).value;
+                        resultLabel.textContent = `당첨: ${itemName || '항목 ' + (randomCircleIndex + 1)}`;
+                    }, 1000);
+                }
+            }, 100);
+        });
+
+        // 페이지 로드 시 기본 설정
+        window.onload = () => {
+            updateInputs();
+            createLadder();
+        };
+    </script>
+</body>
+</html>
